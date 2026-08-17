@@ -1,0 +1,341 @@
+# Copyright (C) 2024 Padbc Dev Team
+# This file is distributed under the same license as the Super Programmatic SEO plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: Super Programmatic SEO 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/super-programmatic-seo\n"
+"POT-Creation-Date: 2024-02-12 00:00:00+00:00\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: 2024-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+
+#: programmatic-seo.php
+msgid "Super Programmatic SEO"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Settings"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Easy Article"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Campaigns"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Company Details"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "API Settings"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Go PRO"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Generate Article"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Headline"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Enter your article headline"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Category"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Select a category"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Author"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Select an author"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Language"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Writing Tone"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Professional"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Casual"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Friendly"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Formal"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "AI Model"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Select AI Model"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Enable Pexels Images"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Article Blocks"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Block"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Enabled"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Prompt"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Save Settings"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Test Connection"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Connection successful"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Connection failed"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "API Key"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Enter your API key"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Groq API Key"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "ChatGPT API Key"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Gemini API Key"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Claude API Key"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Pexels API Key"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "You do not have sufficient permissions."
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Security check failed. Please refresh the page and try again."
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Post creation failed."
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Article generated successfully!"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Error generating article"
+msgstr ""
+
+#: programmatic-seo.php
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: programmatic-seo.php
+msgid "The article generation is taking longer than expected."
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Campaign Name"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Status"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Keywords"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Progress"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Actions"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Edit"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Delete"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Start"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Pause"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Resume"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Create New Campaign"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Enter keywords (one per line)"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Schedule Type"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Immediate"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Scheduled"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Articles per day"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Running"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Paused"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Completed"
+msgstr ""
+
+#: includes/campaigns.php
+msgid "Pending"
+msgstr ""
+
+#: includes/company-details.php
+msgid "Company Name"
+msgstr ""
+
+#: includes/company-details.php
+msgid "Company Description"
+msgstr ""
+
+#: includes/company-details.php
+msgid "Company Website"
+msgstr ""
+
+#: includes/company-details.php
+msgid "Company Email"
+msgstr ""
+
+#: includes/company-details.php
+msgid "Company Phone"
+msgstr ""
+
+#: includes/company-details.php
+msgid "Company Address"
+msgstr ""
+
+#: includes/company-details.php
+msgid "Social Media Links"
+msgstr ""
+
+#: includes/company-details.php
+msgid "Facebook"
+msgstr ""
+
+#: includes/company-details.php
+msgid "Twitter"
+msgstr ""
+
+#: includes/company-details.php
+msgid "Instagram"
+msgstr ""
+
+#: includes/company-details.php
+msgid "LinkedIn"
+msgstr ""
+
+#: includes/easy-article.php
+msgid "Quick Article Generator"
+msgstr ""
+
+#: includes/easy-article.php
+msgid "Generate a quick article with AI"
+msgstr ""
+
+#: includes/easy-article.php
+msgid "Article Title"
+msgstr ""
+
+#: includes/easy-article.php
+msgid "Generate Now"
+msgstr ""
+
+#: includes/easy-article.php
+msgid "Generating..."
+msgstr ""
+
+#: includes/easy-article.php
+msgid "Please wait while we generate your article"
+msgstr ""
