@@ -1,0 +1,19 @@
+# --- Basura de Sistema ---
+.DS_Store
+__MACOSX/
+Thumbs.db
+._*
+
+# --- Seguridad y Configuración (CRÍTICO) ---
+.vscode/
+GreenGeeks/
+
+# --- Organización del Proyecto ---
+_OLD_VERSIONS_BACKUP/
+/logs/
+
+# --- WordPress & Desarrollo ---
+*.log
+*.zip
+node_modules/
+vendor/
