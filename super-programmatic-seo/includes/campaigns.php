@@ -749,8 +749,8 @@ function super_programmatic_seo_generate_article_from_campaign($campaign_id, $ke
         ];
     }
     
-    // Generate article using Easy Article function (auto-publish for campaigns)
-    $result = super_programmatic_seo_generate_easy_article($keyword, true);
+    // Generate article using Easy Article function (saved as draft)
+    $result = super_programmatic_seo_generate_easy_article($keyword, false);
     
     if ($result['success']) {
         // Increment monthly usage

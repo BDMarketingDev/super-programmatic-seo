@@ -9,7 +9,7 @@ Stable tag: 1.0.52
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI-powered content generation for SEO campaigns. Generate 10 free articles/month. Upgrade to PRO for 300 articles/month and advanced features.
+AI-powered content generation for SEO campaigns. Generate 20 free articles/month. Upgrade to PRO for 300 articles/month and advanced features.
 
 == Description ==
 
@@ -18,7 +18,7 @@ Super Programmatic SEO is a WordPress plugin that uses artificial intelligence t
 ### FREE Version Features
 
 * **Easy Article Generator**: Simple one-click article generation with just a topic/keyword
-* **10 Articles Per Month**: Generous free tier for testing and small projects
+* **20 Articles Per Month**: Generous free tier for testing and small projects
 * **Groq AI Integration**: Uses Groq's free, ultra-fast AI for high-quality content generation
 * **English Language**: Articles generated in English
 * **Company Branding**: Incorporates your company details into generated articles
@@ -79,7 +79,7 @@ Super Programmatic SEO is a WordPress plugin that uses artificial intelligence t
    * Optionally add Pexels API key for automatic image integration
    * Access advanced features like multiple writing styles and languages
 
-**FREE Version**: Generate up to 10 articles per month with Groq AI (completely free)
+**FREE Version**: Generate up to 20 articles per month with Groq AI (completely free)
 **PRO Version**: Generate up to 300 articles per month (10 per day) with multiple AI providers and advanced features
 
 == Frequently Asked Questions ==
@@ -94,7 +94,7 @@ Super Programmatic SEO is a WordPress plugin that uses artificial intelligence t
 
 API pricing varies by provider and changes frequently. We recommend visiting each platform for current pricing:
 
-**FREE Version**: Groq API is currently **completely free** with no credit card required for the 10 articles/month limit.
+**FREE Version**: Groq API is currently **completely free** with no credit card required for the 20 articles/month limit.
 
 **PRO Version**: Each AI provider (ChatGPT, Claude, Gemini, DeepSeek, Grok, Groq) has different pricing models. Visit their respective platforms for up-to-date pricing. Pexels API is free for basic usage.
 
@@ -120,11 +120,11 @@ Yes! Both FREE and PRO versions generate SEO-optimized content.
 
 = How many articles can I generate with the FREE version? =
 
-The FREE version allows you to generate up to 10 articles per month. You can upgrade to PRO for 300 articles per month (10 per day).
+The FREE version allows you to generate up to 20 articles per month. You can upgrade to PRO for 300 articles per month (10 per day).
 
 = What's the difference between FREE and PRO versions? =
 
-FREE version includes Easy Article generator with basic features (10 articles/month). PRO version includes 300 articles/month, 11 writing styles, 7 languages, advanced article generator, and campaign management.
+FREE version includes Easy Article generator with basic features (20 articles/month). PRO version includes 300 articles/month, 11 writing styles, 7 languages, advanced article generator, and campaign management.
 
 = Can I upgrade to PRO later? =
 
@@ -179,7 +179,7 @@ SimpleTOC is optional for the FREE version. It's recommended for better article 
 
 = 0.7 (2025-10-22) =
 * Initial FREE release for WordPress.org.
-* Features: Easy Article Generator, 10 articles/month, Groq AI integration, simplified Company Details, and security compliance.
+* Features: Easy Article Generator, 20 articles/month, Groq AI integration, simplified Company Details, and security compliance.
 
 = 0.6 (2025-08-13) =
 * PRO Features added: Enhanced article generator with multiple AI providers (ChatGPT, Claude, Gemini, etc.), Pexels image integration, 11 writing styles, and multi-language support.

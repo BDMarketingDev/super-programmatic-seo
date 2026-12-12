@@ -44,12 +44,20 @@ function sps_get_encryption_key() {
  * Encrypt a plaintext API key with AES-256-CBC.
  * Returns a prefixed, base64-encoded string safe for DB storage.
  *
- * @param string $plaintext The raw API key.
+ * Strictly idempotent: an already-encrypted value (prefix `sps_enc::`) is
+ * returned unchanged. This prevents double encryption when the WordPress
+ * Settings API pipeline invokes the sanitize callback more than once for the
+ * same value (e.g. options.php calling update_option(), which re-sanitizes
+ * through add_option() on first save).
+ *
+ * @param string $plaintext The raw API key (or an already-encrypted value).
  * @return string Encrypted value (prefix `sps_enc::`) or empty string.
  */
 if (!function_exists('sps_encrypt_api_key')) {
 function sps_encrypt_api_key( $plaintext ) {
 	if ( empty( $plaintext ) ) return '';
+	// Idempotency guard: never re-encrypt a value that is already encrypted.
+	if ( strpos( $plaintext, 'sps_enc::' ) === 0 ) return $plaintext;
 	$key       = sps_get_encryption_key();
 	$iv        = random_bytes( 16 );
 	$encrypted = openssl_encrypt( $plaintext, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv );
@@ -85,12 +93,18 @@ function sps_decrypt_api_key( $ciphertext ) {
  * Return a masked display string showing only the last 4 characters.
  * Example: `••••••••••••••••ABCD`
  *
+ * Expects a decrypted plaintext key. As a defensive guard, a value that still
+ * looks like ciphertext (prefix `sps_enc::`) is never masked, so raw
+ * ciphertext/Base64 can never leak into the admin preview.
+ *
  * @param string $plaintext_key Decrypted API key.
  * @return string Masked string.
  */
 if (!function_exists('sps_mask_api_key')) {
 function sps_mask_api_key( $plaintext_key ) {
 	if ( empty( $plaintext_key ) ) return '';
+	// Defensive guard: never display raw ciphertext/Base64 in the masked preview.
+	if ( strpos( $plaintext_key, 'sps_enc::' ) === 0 ) return '';
 	$len = strlen( $plaintext_key );
 	if ( $len <= 4 ) return $plaintext_key;
 	return str_repeat( '•', min( 20, $len - 4 ) ) . substr( $plaintext_key, -4 );

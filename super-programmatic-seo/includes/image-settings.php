@@ -21,42 +21,42 @@ function sps_register_image_settings() {
 
 	register_setting( 'sps_image_settings_group', 'sps_pexels_api_key', array(
 		'sanitize_callback' => function( $val ) {
-			error_log( 'SPS SAVE: Recibida key Pexels (' . strlen($val) . ' caracteres)' );
+			error_log( 'SPS SAVE: Pexels key received (' . strlen( $val ) . ' chars).' );
 			$val = sanitize_text_field( $val );
 			if ( empty( $val ) ) {
-				error_log( 'SPS SAVE: Pexels key vacía, manteniendo existente' );
+				error_log( 'SPS SAVE: Pexels key empty, keeping existing value.' );
 				return get_option( 'sps_pexels_api_key', '' );
 			}
 			$encrypted = sps_encrypt_api_key( $val );
-			error_log( 'SPS SAVE: Pexels key encriptada: ' . ( empty( $encrypted ) ? 'FALLÓ' : substr( $encrypted, 0, 30 ) . '...' ) );
+			error_log( 'SPS SAVE: Pexels key encrypted: ' . ( empty( $encrypted ) ? 'FAILED' : substr( $encrypted, 0, 30 ) . '...' ) );
 			return $encrypted;
 		},
 		'default' => '',
 	) );
 	register_setting( 'sps_image_settings_group', 'sps_unsplash_api_key', array(
 		'sanitize_callback' => function( $val ) {
-			error_log( 'SPS SAVE: Recibida key Unsplash (' . strlen($val) . ' caracteres)' );
+			error_log( 'SPS SAVE: Unsplash key received (' . strlen( $val ) . ' chars).' );
 			$val = sanitize_text_field( $val );
 			if ( empty( $val ) ) {
-				error_log( 'SPS SAVE: Unsplash key vacía, manteniendo existente' );
+				error_log( 'SPS SAVE: Unsplash key empty, keeping existing value.' );
 				return get_option( 'sps_unsplash_api_key', '' );
 			}
 			$encrypted = sps_encrypt_api_key( $val );
-			error_log( 'SPS SAVE: Unsplash key encriptada: ' . ( empty( $encrypted ) ? 'FALLÓ' : substr( $encrypted, 0, 30 ) . '...' ) );
+			error_log( 'SPS SAVE: Unsplash key encrypted: ' . ( empty( $encrypted ) ? 'FAILED' : substr( $encrypted, 0, 30 ) . '...' ) );
 			return $encrypted;
 		},
 		'default' => '',
 	) );
 	register_setting( 'sps_image_settings_group', 'sps_pixabay_api_key', array(
 		'sanitize_callback' => function( $val ) {
-			error_log( 'SPS SAVE: Recibida key Pixabay (' . strlen($val) . ' caracteres)' );
+			error_log( 'SPS SAVE: Pixabay key received (' . strlen( $val ) . ' chars).' );
 			$val = sanitize_text_field( $val );
 			if ( empty( $val ) ) {
-				error_log( 'SPS SAVE: Pixabay key vacía, manteniendo existente' );
+				error_log( 'SPS SAVE: Pixabay key empty, keeping existing value.' );
 				return get_option( 'sps_pixabay_api_key', '' );
 			}
 			$encrypted = sps_encrypt_api_key( $val );
-			error_log( 'SPS SAVE: Pixabay key encriptada: ' . ( empty( $encrypted ) ? 'FALLÓ' : substr( $encrypted, 0, 30 ) . '...' ) );
+			error_log( 'SPS SAVE: Pixabay key encrypted: ' . ( empty( $encrypted ) ? 'FAILED' : substr( $encrypted, 0, 30 ) . '...' ) );
 			return $encrypted;
 		},
 		'default' => '',
@@ -72,9 +72,9 @@ add_action( 'admin_init', 'sps_register_image_settings' );
  * @return array Sanitized settings array.
  */
 function sps_sanitize_image_settings( $input ) {
-	error_log( 'SPS SAVE: Datos de configuración recibidos: ' . print_r( $input, true ) );
+	error_log( 'SPS SAVE: Settings payload received: ' . print_r( $input, true ) );
 	if ( ! is_array( $input ) ) {
-		error_log( 'SPS SAVE: Input no es array, retornando vacío' );
+		error_log( 'SPS SAVE: Input is not an array, returning empty.' );
 		return array();
 	}
 	$sanitized = array(
@@ -84,7 +84,7 @@ function sps_sanitize_image_settings( $input ) {
 		'offset_min'       => max( 0, min( 20, (int) ( $input['offset_min'] ?? 3 ) ) ),
 		'offset_max'       => max( 1, min( 50, (int) ( $input['offset_max'] ?? 8 ) ) ),
 	);
-	error_log( 'SPS SAVE: Configuración sanitizada: ' . print_r( $sanitized, true ) );
+	error_log( 'SPS SAVE: Sanitized settings: ' . print_r( $sanitized, true ) );
 	return $sanitized;
 }
 

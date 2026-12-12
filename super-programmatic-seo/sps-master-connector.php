@@ -3,7 +3,8 @@
  * SPS Master Server Connector
  *
  * Notifies the Master Server when a post is saved/published.
- * Uses HMAC-SHA256 to authenticate requests.
+ * Uses HMAC-SHA256 to authenticate requests. The shared secret is read
+ * from the WordPress option `sps_master_secret`; nothing is hardcoded.
  *
  * @package SuperProgrammaticSEO
  */
@@ -13,11 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'SPS_MASTER_URL' ) ) {
-	define( 'SPS_MASTER_URL', '' ); // Set via ngrok tunnel URL (e.g. https://xxxx.ngrok.io)
-}
-
-if ( ! defined( 'SPS_MASTER_SECRET' ) ) {
-	define( 'SPS_MASTER_SECRET', 'efe7ae6c64e5c67d384c3b751fb4c92b927fe832d77bb7fcd3455a14035d5707' );
+	define( 'SPS_MASTER_URL', 'https://api.superprogrammaticseo.com' );
 }
 
 add_action( 'save_post', 'sps_notify_master_server', 10, 3 );
@@ -42,6 +39,12 @@ function sps_notify_master_server( $post_id, $post, $update ) {
 		return;
 	}
 
+	// The shared secret must be configured; never hardcode it.
+	$secret = get_option( 'sps_master_secret', '' );
+	if ( empty( $secret ) ) {
+		return;
+	}
+
 	if ( empty( SPS_MASTER_URL ) ) {
 		return;
 	}
@@ -62,7 +65,7 @@ function sps_notify_master_server( $post_id, $post, $update ) {
 		)
 	);
 
-	$signature = hash_hmac( 'sha256', $payload, SPS_MASTER_SECRET );
+	$signature = hash_hmac( 'sha256', $payload, $secret );
 
 	wp_remote_post(
 		trailingslashit( SPS_MASTER_URL ) . 'api/notify',

@@ -121,10 +121,6 @@ class PSEO_Google_Gemini_API {
             ]
         ];
 
-        // DEBUG: Log API request details
-        error_log('Gemini API URL: ' . $api_url);
-        error_log('Gemini Request: ' . json_encode($data));
-
         $response = wp_remote_post($api_url, [
             'headers' => [
                 'Content-Type' => 'application/json',
@@ -133,9 +129,8 @@ class PSEO_Google_Gemini_API {
             'timeout' => 60
         ]);
 
-        // DEBUG: Log response details
+        // Log only the status code (never the payload or user content).
         error_log('Gemini Response Code: ' . wp_remote_retrieve_response_code($response));
-        error_log('Gemini Response Body: ' . wp_remote_retrieve_body($response));
 
         if (is_wp_error($response)) {
             error_log('Google Gemini API Error: ' . $response->get_error_message());
@@ -146,7 +141,8 @@ class PSEO_Google_Gemini_API {
         if ($http_code !== 200) {
             $response_body = wp_remote_retrieve_body($response);
             $error_message = self::handle_gemini_error($http_code, $response_body);
-            error_log('Google Gemini HTTP Error: ' . $error_message);
+            // Log only the status code (no response body).
+            error_log('Google Gemini HTTP Error: ' . $http_code);
             return new WP_Error('api_error', $error_message);
         }
 
@@ -156,9 +152,7 @@ class PSEO_Google_Gemini_API {
             
             // Verificar si hay error en la respuesta
             if (isset($body['error'])) {
-                error_log('Gemini API Error: ' . print_r($body['error'], true));
                 $error_message = 'Google Gemini Error: ' . $body['error']['message'];
-                error_log($error_message);
                 return new WP_Error('api_error', $error_message);
             }
             
@@ -166,7 +160,6 @@ class PSEO_Google_Gemini_API {
             $generated_content = $body['candidates'][0]['content']['parts'][0]['text'] ?? '';
             
             if (empty($generated_content)) {
-                error_log('Google Gemini Empty Response: ' . print_r($body, true));
                 return new WP_Error('api_error', 'Google Gemini error: Empty response from API.');
             }
             
@@ -310,11 +303,6 @@ class PSEO_Google_Gemini_API {
             'stream' => false
         ];
 
-        // Log API request for debugging
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('Groq API Request: ' . json_encode($data));
-        }
-
         $response = wp_remote_post($api_url, [
             'headers' => [
                 'Authorization' => 'Bearer ' . $api_key,
@@ -324,10 +312,9 @@ class PSEO_Google_Gemini_API {
             'timeout' => 60
         ]);
 
-        // Log response for debugging
+        // Log only the status code (never the payload or user content).
         if (defined('WP_DEBUG') && WP_DEBUG) {
             error_log('Groq API Response Code: ' . wp_remote_retrieve_response_code($response));
-            error_log('Groq API Response Body: ' . wp_remote_retrieve_body($response));
         }
 
         if (is_wp_error($response)) {
@@ -338,7 +325,7 @@ class PSEO_Google_Gemini_API {
         $http_code = wp_remote_retrieve_response_code($response);
         if ($http_code !== 200) {
             $response_body = wp_remote_retrieve_body($response);
-            error_log('Groq HTTP Error: ' . $http_code . ' - ' . $response_body);
+            error_log('Groq HTTP Error: ' . $http_code);
             
             $error_data = json_decode($response_body, true);
             $error_message = isset($error_data['error']['message']) ? $error_data['error']['message'] : 'Unknown error';
@@ -357,21 +344,18 @@ class PSEO_Google_Gemini_API {
         $body = json_decode(wp_remote_retrieve_body($response), true);
 
         if (isset($body['error'])) {
-            error_log('Groq Error Response: ' . print_r($body['error'], true));
             $error_message = isset($body['error']['message']) ? $body['error']['message'] : 'Unknown error';
             return new WP_Error('api_error', 'Groq API error: ' . $error_message);
         }
 
         // Extract generated content from Groq response
         if (!isset($body['choices'][0]['message']['content'])) {
-            error_log('Groq Invalid Response Format: ' . print_r($body, true));
             return new WP_Error('api_error', 'Groq API error: Invalid response format');
         }
 
         $generated_content = $body['choices'][0]['message']['content'];
         
         if (empty($generated_content)) {
-            error_log('Groq Empty Response: ' . print_r($body, true));
             return new WP_Error('api_error', 'Groq API error: Empty response from API');
         }
         
@@ -428,7 +412,7 @@ class PSEO_Google_Gemini_API {
         $http_code = wp_remote_retrieve_response_code($response);
         if ($http_code !== 200) {
             $response_body = wp_remote_retrieve_body($response);
-            error_log('Hugging Face HTTP Error: ' . $http_code . ' - ' . $response_body);
+            error_log('Hugging Face HTTP Error: ' . $http_code);
             
             if ($http_code === 404) {
                 return new WP_Error('api_error', '🔴 Error de Modelo Hugging Face: El modelo especificado no fue encontrado. Esto puede deberse a que el modelo no está disponible o la URL del endpoint es incorrecta. Por favor, verifique la configuración del modelo.');
@@ -440,7 +424,7 @@ class PSEO_Google_Gemini_API {
         $body = json_decode(wp_remote_retrieve_body($response), true);
 
         if (isset($body['error'])) {
-            error_log('Hugging Face Error: ' . $body['error']);
+            error_log('Hugging Face Error: response contained an error.');
             return new WP_Error('api_error', 'Hugging Face error: ' . $body['error']);
         }
 

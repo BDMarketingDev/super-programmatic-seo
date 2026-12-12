@@ -123,6 +123,7 @@ function sps_has_pro_addon() {
 $required_files = [
     'includes/api/deepseek.php',
     'includes/easy-article.php',
+    'includes/master-api-client.php',
     'includes/company-details.php',
     'includes/campaigns.php',
     'includes/campaigns-edit.php',
@@ -361,7 +362,7 @@ function super_programmatic_seo_render_dashboard() {
         
         <h2>🎉 <?php esc_html_e('FREE Version Features', 'super-programmatic-seo'); ?></h2>
         <ul>
-            <li><?php esc_html_e('10 articles per month with Groq AI', 'super-programmatic-seo'); ?></li>
+            <li><?php esc_html_e('20 articles per month with Groq AI', 'super-programmatic-seo'); ?></li>
             <li><?php esc_html_e('Easy Article Generator', 'super-programmatic-seo'); ?></li>
             <li><?php esc_html_e('Basic SEO optimization', 'super-programmatic-seo'); ?></li>
             <li><?php esc_html_e('Company details configuration', 'super-programmatic-seo'); ?></li>
