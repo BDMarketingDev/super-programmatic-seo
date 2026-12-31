@@ -82,6 +82,52 @@ function sps_master_remote_request( $method, $path, $body = null, $with_auth = f
 }
 
 /**
+ * Normalise a Master Server WP_Error into a UI friendly error payload.
+ *
+ * The registration AJAX handlers used to answer with the raw error code, which
+ * is unreadable for end users. This keeps the same error codes but surfaces the
+ * human readable `message` the server sends, passes the throttle/pause window
+ * through as `retry_after_seconds`, and points at the BYOK alternative so the
+ * user always has a way forward.
+ *
+ * @param WP_Error $error Error returned by sps_master_remote_request().
+ * @return array{message: string, code: string, retry_after_seconds: int, byok_url: string}
+ */
+function sps_master_ui_error( $error ) {
+	$code = $error->get_error_code();
+	$data = $error->get_error_data();
+	$data = is_array( $data ) ? $data : array();
+
+	$fallbacks = array(
+		'registration_temporarily_unavailable' => __( 'Registration is temporarily unavailable. Please try again later.', 'super-programmatic-seo' ),
+		'rate_limited'                         => __( 'Too many requests. Please wait a moment and try again.', 'super-programmatic-seo' ),
+	);
+
+	$message = ( isset( $data['message'] ) && '' !== $data['message'] )
+		? sanitize_text_field( $data['message'] )
+		: ( isset( $fallbacks[ $code ] ) ? $fallbacks[ $code ] : __( 'The Master Server request failed. Please try again.', 'super-programmatic-seo' ) );
+
+	$retry_after = isset( $data['retry_after_seconds'] ) ? intval( $data['retry_after_seconds'] ) : 0;
+	if ( $retry_after > 0 ) {
+		$message .= ' ' . sprintf(
+			/* translators: %s: human readable duration before the next attempt is allowed. */
+			__( 'You can try again in about %s.', 'super-programmatic-seo' ),
+			human_time_diff( 0, $retry_after )
+		);
+	}
+
+	// The BYOK route never depends on the shared free-plan quota.
+	$message .= ' ' . __( 'You can also add your own Groq API key in API Settings ("Already have a Groq API key?") and keep generating without waiting.', 'super-programmatic-seo' );
+
+	return array(
+		'message'             => $message,
+		'code'                => $code,
+		'retry_after_seconds' => max( 0, $retry_after ),
+		'byok_url'            => admin_url( 'admin.php?page=super-programmatic-seo-api-settings' ),
+	);
+}
+
+/**
  * Request an OTP code by email.
  *
  * @param array $args user_email, user_name, marketing_consent, consent_text_version.
@@ -281,7 +327,16 @@ function sps_master_ajax_request_otp() {
 		'consent_text_version' => 'v1',
 	) );
 	if ( is_wp_error( $result ) ) {
-		wp_send_json_error( array( 'message' => esc_html( $result->get_error_code() ) ), 400 );
+		$ui_error = sps_master_ui_error( $result );
+		$payload  = array(
+			'message'  => $ui_error['message'],
+			'code'     => $ui_error['code'],
+			'byok_url' => $ui_error['byok_url'],
+		);
+		if ( $ui_error['retry_after_seconds'] > 0 ) {
+			$payload['retry_after_seconds'] = $ui_error['retry_after_seconds'];
+		}
+		wp_send_json_error( $payload, 400 );
 	}
 	wp_send_json_success( array(
 		'message'            => isset( $result['message'] ) ? sanitize_text_field( $result['message'] ) : '',
@@ -357,132 +412,3 @@ function sps_master_ajax_get_job() {
 	wp_send_json_success( $data );
 }
 
-// Registration / marketing-consent block (shown while sps_site_token is missing).
-add_action( 'admin_notices', 'sps_master_render_registration_block' );
-function sps_master_render_registration_block() {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-	if ( ! empty( get_option( 'sps_site_token', '' ) ) ) {
-		return;
-	}
-
-	$privacy = function_exists( 'get_privacy_policy_url' ) ? get_privacy_policy_url() : '';
-	if ( empty( $privacy ) ) {
-		$privacy = 'https://superprogrammaticseo.com/privacy';
-	}
-	$terms = 'https://superprogrammaticseo.com/terms';
-	$user  = wp_get_current_user();
-	?>
-	<div class="notice notice-info" id="sps-master-register">
-		<h3><?php esc_html_e( 'Activate your free plan', 'super-programmatic-seo' ); ?></h3>
-		<p>
-			<label><?php esc_html_e( 'Name', 'super-programmatic-seo' ); ?><br>
-				<input type="text" id="sps-master-name" class="regular-text" value="<?php echo esc_attr( $user->display_name ); ?>">
-			</label>
-		</p>
-		<p>
-			<label><?php esc_html_e( 'Email', 'super-programmatic-seo' ); ?><br>
-				<input type="email" id="sps-master-email" class="regular-text" value="<?php echo esc_attr( $user->user_email ); ?>">
-			</label>
-		</p>
-		<p id="sps-master-otp-wrap" style="display:none;">
-			<label><?php esc_html_e( 'Verification code', 'super-programmatic-seo' ); ?><br>
-				<input type="text" id="sps-master-otp" class="regular-text" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
-			</label>
-		</p>
-		<p>
-			<label>
-				<input type="checkbox" id="sps-master-consent" value="1">
-				<?php
-				printf(
-					/* translators: %1$s: privacy policy link, %2$s: terms link. */
-					esc_html__( 'I agree to receive marketing emails and accept the %1$s and the %2$s.', 'super-programmatic-seo' ),
-					'<a href="' . esc_url( $privacy ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Privacy Policy', 'super-programmatic-seo' ) . '</a>',
-					'<a href="' . esc_url( $terms ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Terms &amp; Conditions', 'super-programmatic-seo' ) . '</a>'
-				);
-				?>
-			</label>
-		</p>
-		<p>
-			<button type="button" class="button button-primary" id="sps-master-request"><?php esc_html_e( 'Send code', 'super-programmatic-seo' ); ?></button>
-			<button type="button" class="button button-primary" id="sps-master-verify" style="display:none;"><?php esc_html_e( 'Verify', 'super-programmatic-seo' ); ?></button>
-			<span id="sps-master-message" style="margin-left:10px; font-weight:600;"></span>
-		</p>
-	</div>
-	<?php
-}
-
-// Inline JS for the registration block (no new files).
-add_action( 'admin_footer', 'sps_master_print_inline_js' );
-function sps_master_print_inline_js() {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-	$config = array(
-		'ajax'      => admin_url( 'admin-ajax.php' ),
-		'nonce'     => wp_create_nonce( 'sps_master_nonce' ),
-		'sending'   => __( 'Sending...', 'super-programmatic-seo' ),
-		'sent'      => __( 'Code sent. Check your email.', 'super-programmatic-seo' ),
-		'verifying' => __( 'Verifying...', 'super-programmatic-seo' ),
-		'error'     => __( 'Something went wrong. Please try again.', 'super-programmatic-seo' ),
-	);
-	?>
-	<script>
-	var SPS_MASTER = <?php echo wp_json_encode( $config ); ?>;
-	(function () {
-		var box = document.getElementById('sps-master-register');
-		if (!box) { return; }
-		var msg = document.getElementById('sps-master-message');
-		var reqBtn = document.getElementById('sps-master-request');
-		var verBtn = document.getElementById('sps-master-verify');
-		function post(action, data, cb) {
-			var body = new URLSearchParams();
-			body.append('action', action);
-			body.append('nonce', SPS_MASTER.nonce);
-			for (var k in data) { body.append(k, data[k]); }
-			fetch(SPS_MASTER.ajax, { method: 'POST', credentials: 'same-origin', body: body })
-				.then(function (r) { return r.json(); })
-				.then(cb);
-		}
-		function showError(res) {
-			msg.textContent = (res && res.data && res.data.message) ? res.data.message : SPS_MASTER.error;
-		}
-		if (reqBtn) {
-			reqBtn.addEventListener('click', function () {
-				msg.textContent = SPS_MASTER.sending;
-				post('sps_request_otp', {
-					user_name: document.getElementById('sps-master-name').value,
-					user_email: document.getElementById('sps-master-email').value,
-					marketing_consent: document.getElementById('sps-master-consent').checked ? 'true' : 'false'
-				}, function (res) {
-					if (res && res.success) {
-						document.getElementById('sps-master-otp-wrap').style.display = 'block';
-						verBtn.style.display = 'inline-block';
-						reqBtn.style.display = 'none';
-						msg.textContent = (res.data && res.data.message) ? res.data.message : SPS_MASTER.sent;
-					} else {
-						showError(res);
-					}
-				});
-			});
-		}
-		if (verBtn) {
-			verBtn.addEventListener('click', function () {
-				msg.textContent = SPS_MASTER.verifying;
-				post('sps_verify_otp', {
-					user_email: document.getElementById('sps-master-email').value,
-					otp_code: document.getElementById('sps-master-otp').value
-				}, function (res) {
-					if (res && res.success) {
-						window.location.reload();
-					} else {
-						showError(res);
-					}
-				});
-			});
-		}
-	})();
-	</script>
-	<?php
-}

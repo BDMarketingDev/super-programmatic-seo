@@ -57,6 +57,8 @@ function super_programmatic_seo_render_easy_article_page() {
     <div class="wrap">
         <h1><?php esc_html_e('Generate Your Article', 'super-programmatic-seo'); ?></h1>
         
+        <?php if ( function_exists( 'sps_render_registration_card' ) ) { sps_render_registration_card(); } ?>
+        
         <?php if ($success_message): ?>
             <!-- SUCCESS MESSAGE - Prominent Box -->
             <div style="max-width: 800px; margin: 30px 0; padding: 30px; background: linear-gradient(135deg, #00a32a 0%, #008a20 100%); color: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">

@@ -62,6 +62,8 @@ function super_programmatic_seo_render_campaigns_page() {
     <div class="wrap">
         <h1><?php esc_html_e('Campaigns', 'super-programmatic-seo'); ?></h1>
         
+        <?php if ( function_exists( 'sps_render_registration_card' ) ) { sps_render_registration_card(); } ?>
+        
         <?php if ($success_message): ?>
             <div class="notice notice-success is-dismissible">
                 <p><?php echo esc_html($success_message); ?></p>

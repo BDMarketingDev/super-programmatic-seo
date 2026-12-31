@@ -3,7 +3,7 @@
  * Plugin Name: Super Programmatic SEO
  * Plugin URI: https://wordpress.org/plugins/super-programmatic-seo/
  * Description: AI-powered content generation for SEO campaigns. Create optimized articles at scale using ChatGPT and Pexels APIs.
- * Version: 1.0.52
+ * Version: 1.0.56
  * Requires at least: 5.0
  * Tested up to: 7.0
  * Requires PHP: 7.4
@@ -26,8 +26,13 @@ if (!defined('ABSPATH')) {
 // Define plugin constants
 define('SUPER_PROGRAMMATIC_SEO_DIR', plugin_dir_path(__FILE__));
 define('SUPER_PROGRAMMATIC_SEO_URL', plugin_dir_url(__FILE__));
-define('SUPER_PROGRAMMATIC_SEO_VERSION', '1.0.52');
+define('SUPER_PROGRAMMATIC_SEO_VERSION', '1.0.56');
 define('SUPER_PROGRAMMATIC_SEO_IS_PRO', false); // FREE version identifier
+
+// Free plan monthly article allowance (single source of truth for copy + limits).
+if (!defined('SPS_FREE_MONTHLY_ARTICLES')) {
+    define('SPS_FREE_MONTHLY_ARTICLES', 20);
+}
 
 // ============================================================
 // PHP 8.3 DEFENSIVE FILTERS - PREVENT NULL TO WP CORE
@@ -124,6 +129,7 @@ $required_files = [
     'includes/api/deepseek.php',
     'includes/easy-article.php',
     'includes/master-api-client.php',
+    'includes/admin-registration-ui.php',
     'includes/company-details.php',
     'includes/campaigns.php',
     'includes/campaigns-edit.php',
@@ -286,10 +292,20 @@ function super_programmatic_seo_render_dashboard() {
 
     // Check full configuration status
     $config_status = super_programmatic_seo_check_configuration_status();
+
+    // Distinguish the active AI access mode so the Dashboard never renders
+    // conflicting onboarding cards (registration card vs. Groq setup warning).
+    $has_groq      = ! empty( get_option( 'groq_api_key', '' ) );
+    $has_token     = function_exists( 'sps_has_site_token' ) ? sps_has_site_token() : ! empty( get_option( 'sps_site_token', '' ) );
+    $has_ai_access = function_exists( 'sps_has_ai_access' ) ? sps_has_ai_access() : ( $has_groq || $has_token );
+    $free_monthly  = defined( 'SPS_FREE_MONTHLY_ARTICLES' ) ? (int) SPS_FREE_MONTHLY_ARTICLES : 20;
     ?>
     <div class="wrap">
         <h1><?php esc_html_e('Super Programmatic SEO Dashboard', 'super-programmatic-seo'); ?></h1>
         
+        <?php if ( function_exists( 'sps_render_registration_card' ) ) { sps_render_registration_card(); } ?>
+        
+        <?php if ( $has_ai_access ) : ?>
         <h2>🔧 <?php esc_html_e('Configuration Status', 'super-programmatic-seo'); ?></h2>
         <?php if(!$config_status['all_complete']): ?>
             <div class="notice notice-warning">
@@ -297,13 +313,8 @@ function super_programmatic_seo_render_dashboard() {
                 <p><?php esc_html_e('Please complete the following setup steps to start generating articles:', 'super-programmatic-seo'); ?></p>
                 
                 <ul style="margin-left: 20px;">
-                    <?php if(!$config_status['api_key']): ?>
-                    <li>
-                        ❌ <strong><?php esc_html_e('Groq API Key', 'super-programmatic-seo'); ?></strong> - 
-                        <a href="<?php echo admin_url('admin.php?page=super-programmatic-seo-api-settings'); ?>">
-                            <?php esc_html_e('Configure Now', 'super-programmatic-seo'); ?>
-                        </a>
-                    </li>
+                    <?php if ( $has_token && ! $has_groq ) : ?>
+                    <li>✅ <strong><?php printf( esc_html__( 'Free Plan Active (%d free articles/month)', 'super-programmatic-seo' ), $free_monthly ); ?></strong></li>
                     <?php else: ?>
                     <li>✅ <strong><?php esc_html_e('Groq API Key', 'super-programmatic-seo'); ?></strong> - <?php esc_html_e('Configured', 'super-programmatic-seo'); ?></li>
                     <?php endif; ?>
@@ -331,19 +342,14 @@ function super_programmatic_seo_render_dashboard() {
                     <?php endif; ?>
                 </ul>
                 
-                <?php if(!$config_status['api_key']): ?>
-                <p><strong><?php esc_html_e('Groq Benefits:', 'super-programmatic-seo'); ?></strong></p>
-                <ul>
-                    <li>✅ <?php esc_html_e('Completely free - no credit card required', 'super-programmatic-seo'); ?></li>
-                    <li>⚡ <?php esc_html_e('Ultra-fast AI responses', 'super-programmatic-seo'); ?></li>
-                    <li>🎯 <?php esc_html_e('High-quality content generation', 'super-programmatic-seo'); ?></li>
-                </ul>
-                <?php endif; ?>
             </div>
         <?php else: ?>
             <div class="notice notice-success">
                 <h3>✅ <?php esc_html_e('Configuration Complete', 'super-programmatic-seo'); ?></h3>
-                <p><?php esc_html_e('Ready to generate articles with Groq!', 'super-programmatic-seo'); ?></p>
+                <?php if ( $has_token && ! $has_groq ) : ?>
+                <p><strong><?php printf( esc_html__( 'Free Plan Active (%d free articles/month)', 'super-programmatic-seo' ), $free_monthly ); ?></strong></p>
+                <?php endif; ?>
+                <p><?php echo esc_html( super_programmatic_seo_get_access_status_message() ); ?></p>
                 
                 <p>
                     <a href="<?php echo admin_url('admin.php?page=super-programmatic-seo-easy-article'); ?>" class="button button-primary">
@@ -351,6 +357,7 @@ function super_programmatic_seo_render_dashboard() {
                     </a>
                 </p>
             </div>
+        <?php endif; ?>
         <?php endif; ?>
         
         <h2><?php esc_html_e('Quick Actions', 'super-programmatic-seo'); ?></h2>
@@ -362,7 +369,7 @@ function super_programmatic_seo_render_dashboard() {
         
         <h2>🎉 <?php esc_html_e('FREE Version Features', 'super-programmatic-seo'); ?></h2>
         <ul>
-            <li><?php esc_html_e('20 articles per month with Groq AI', 'super-programmatic-seo'); ?></li>
+            <li><?php printf( esc_html__( '%d articles per month on the hosted free tier', 'super-programmatic-seo' ), (int) SPS_FREE_MONTHLY_ARTICLES ); ?></li>
             <li><?php esc_html_e('Easy Article Generator', 'super-programmatic-seo'); ?></li>
             <li><?php esc_html_e('Basic SEO optimization', 'super-programmatic-seo'); ?></li>
             <li><?php esc_html_e('Company details configuration', 'super-programmatic-seo'); ?></li>
@@ -407,6 +414,8 @@ function super_programmatic_seo_render_deepseek_info_page() {
     ?>
     <div class="wrap">
         <h1><?php esc_html_e('API Settings', 'super-programmatic-seo'); ?></h1>
+        
+        <?php if ( function_exists( 'sps_render_registration_card' ) ) { sps_render_registration_card(); } ?>
         
         <!-- Info Banner -->
         <div class="notice notice-info" style="border-left-color: #00a0d2; padding: 15px;">
@@ -652,6 +661,35 @@ if (!function_exists('super_programmatic_seo_plugin_loaded')) {
 
 // ✅ VERIFICATION FUNCTIONS
 /**
+ * Human-readable status message based on the active AI access mode.
+ *
+ * @return string Localised status message.
+ */
+function super_programmatic_seo_get_access_status_message() {
+    $monthly   = defined('SPS_FREE_MONTHLY_ARTICLES') ? (int) SPS_FREE_MONTHLY_ARTICLES : 20;
+    $has_groq  = !empty(get_option('groq_api_key', ''));
+    $has_token = !empty(get_option('sps_site_token', ''));
+
+    if ($has_token && !$has_groq) {
+        return sprintf(
+            /* translators: %d: number of free articles per month. */
+            __('Free plan active: up to %d articles/month generated on our servers. No API key needed.', 'super-programmatic-seo'),
+            $monthly
+        );
+    }
+
+    if ($has_groq) {
+        return __('Using your own Groq API key (BYOK).', 'super-programmatic-seo');
+    }
+
+    return sprintf(
+        /* translators: %d: number of free articles per month. */
+        __('Setup needed: verify your email to get %d free articles/month, or add your own API key in API Settings.', 'super-programmatic-seo'),
+        $monthly
+    );
+}
+
+/**
  * Check if plugin configuration is complete
  * @return array Configuration status
  */
@@ -663,9 +701,8 @@ function super_programmatic_seo_check_configuration_status() {
         'all_complete' => false
     ];
     
-    // Check Groq API key configuration
-    $groq_api_key = get_option('groq_api_key', '');
-    $status['api_key'] = !empty($groq_api_key);
+    // Check AI access: BYOK Groq key OR hosted free tier (Master Server token).
+    $status['api_key'] = function_exists('sps_has_ai_access') ? sps_has_ai_access() : !empty(get_option('groq_api_key', ''));
     
     // Check Company Details (Name + Products)
     $company_details = get_option('super_programmatic_seo_company_details', []);
@@ -799,7 +836,7 @@ function super_programmatic_seo_render_configuration_widget($show_title = true) 
     if ($config['all_complete']) {
         echo '<div class="super-programmatic-seo-config-widget complete">';
         echo '<h3>' . ($show_title ? '✅ Configuration Complete' : '') . '</h3>';
-        echo '<p>Ready to generate articles with Groq!</p>';
+        echo '<p>' . esc_html( super_programmatic_seo_get_access_status_message() ) . '</p>';
         echo '<p class="description">All required settings configured</p>';
         echo '</div>';
         return;

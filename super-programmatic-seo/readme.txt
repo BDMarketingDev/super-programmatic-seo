@@ -5,7 +5,7 @@ Tags: programmatic seo, ai writer, seo automation, bulk content, content generat
 Requires at least: 5.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.52
+Stable tag: 1.0.56
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,6 +64,45 @@ Super Programmatic SEO is a WordPress plugin that uses artificial intelligence t
 * Blog owners wanting consistent, high-quality content
 * Businesses needing localized content in multiple languages
 * Anyone wanting to leverage AI for content creation
+
+== External Services ==
+
+This plugin relies on external services that are not bundled with WordPress. This section describes what is sent, to whom and when, in line with the WordPress.org guidelines on third-party services.
+
+= Super Programmatic SEO API (https://api.superprogrammaticseo.com) =
+
+Our own hosted API powers the free plan. It is contacted only after you choose to use it, when you:
+
+* register an email address (a one-time verification code is sent to that address),
+* verify that code to obtain your site session token,
+* read or consume your free monthly quota (20 articles per month by default),
+* request server-side article generation.
+
+Data sent: the email address you enter, the name you enter, your site URL and the plugin version. Nothing is sent before you start the registration flow.
+
+Terms and Conditions: https://superprogrammaticseo.com/terms-and-conditions/
+Privacy Policy: https://superprogrammaticseo.com/privacy-policy/
+
+= Email delivery providers used by our API =
+
+The verification email is delivered by our API through:
+
+* **Brevo** (https://www.brevo.com/) - transactional delivery of the verification code.
+* **Sender.net** (https://www.sender.net/) - fallback transactional delivery of the verification code, and the marketing mailing list. The mailing list is used only when you explicitly opt in to marketing emails; the opt-in checkbox is unchecked by default and is never required to register or to use the free plan.
+
+Data sent: the recipient email address and the verification code.
+
+= DeepSeek (https://www.deepseek.com/) =
+
+Used by our API for server-side AI article generation on the free plan. Data sent: the article title, your company name and the company details you configured in the plugin.
+
+= Groq (https://groq.com/) =
+
+Used only when you choose the "bring your own key" (BYOK) mode and save your own Groq API key under API Settings. Article generation requests are then sent directly from your WordPress site to Groq using your key, and no request is made to our API. If no Groq API key is configured, Groq is never contacted.
+
+= Consent =
+
+Marketing emails are strictly opt-in. The consent checkbox on the registration card is unchecked by default, and leaving it unchecked has no effect on registration, on the free plan or on article generation.
 
 == Installation ==
 
@@ -146,6 +185,13 @@ SimpleTOC is optional for the FREE version. It's recommended for better article 
 
 == Changelog ==
 
+= 1.0.56 (2026-12-31) =
+* New: clearer error handling when the hosted free plan is temporarily unavailable (shows the server message and when you can retry).
+* New: explicit alternative to register without waiting by using your own Groq API key (BYOK).
+* Fixed: marketing consent is now a standalone opt-in, unchecked by default and never required to register or to use the free plan.
+* Updated: Terms and Conditions and Privacy Policy are shown as informative links below the button, separate from the marketing checkbox.
+* Added: "External Services" section documenting the hosted API, Brevo, Sender.net, DeepSeek and Groq (BYOK only).
+
 = 1.0.5 (2026-03-15) =
 * New: PRO addon connector system for seamless integration
 * New: Image API providers framework (Pexels, Pixabay, Unsplash support)
@@ -206,9 +252,11 @@ Initial release - no upgrade needed for new installations.
 
 == Privacy Policy ==
 
-This plugin processes data locally on your WordPress installation. API keys are stored securely in your WordPress database. Generated content and user data remain on your server. 
+This plugin processes data locally on your WordPress installation. API keys are stored securely in your WordPress database, and generated content is stored on your own server.
 
-**FREE Version**: We recommend reviewing Groq's privacy policy for their AI service.
+**FREE Version (hosted free plan)**: If you register for the free plan, the email address you enter, the name you enter and your site URL are sent to our API at https://api.superprogrammaticseo.com. See the "External Services" section above for the full list of providers involved.
+
+**FREE Version (BYOK)**: If you use your own Groq API key instead, article generation requests are sent directly to Groq and nothing is sent to our API. We recommend reviewing Groq's privacy policy for their AI service.
 
 **PRO Version**: We recommend reviewing the privacy policies for your chosen AI provider (ChatGPT, Claude, Gemini, etc.) and Pexels for image services.
 
@@ -220,9 +268,13 @@ For support, feature requests, or bug reports:
 
 == Credits ==
 
-Developed by Delfin Azul
+Developed and operated by Defin Azul, S.A.S. de C.V. (trading as Delfin Azul), the company behind the Super Programmatic SEO brand.
 
 Website: [https://superprogrammaticseo.com/](https://superprogrammaticseo.com/)
+
+Terms and Conditions: [https://superprogrammaticseo.com/terms-and-conditions/](https://superprogrammaticseo.com/terms-and-conditions/)
+
+Privacy Policy: [https://superprogrammaticseo.com/privacy-policy/](https://superprogrammaticseo.com/privacy-policy/)
 
 == Upgrade to PRO ==
 
